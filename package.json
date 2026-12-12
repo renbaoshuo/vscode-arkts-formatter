@@ -180,27 +180,46 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "yarn run compile && node scripts/build-web.mjs",
-    "build:web": "yarn run compile && node scripts/build-web.mjs --web",
+    "postinstall": "patch-package --error-on-fail",
+    "vscode:prepublish": "tsc --noEmit && node scripts/build.mjs",
+    "build:formatter": "node scripts/build.mjs formatter",
+    "build:web": "tsc --noEmit && node scripts/build.mjs web",
     "compile": "tsc -p .",
     "watch": "tsc -watch -p .",
     "test": "yarn run compile && node --test out/test/*.test.js",
-    "package": "node scripts/package-platform.mjs",
-    "package:web": "node scripts/package-platform.mjs web"
+    "package": "node scripts/package.mjs",
+    "package:formatter": "node scripts/package.mjs formatter",
+    "package:web": "node scripts/package.mjs web"
   },
   "dependencies": {
-    "@ohos-rs/oxk": "0.10.0",
-    "jsonc-parser": "^3.3.1"
+    "jsonc-parser": "^3.3.1",
+    "prettier": "3.9.9",
+    "prettier-plugin-tailwindcss": "0.0.0-insiders.5b27f94"
   },
   "devDependencies": {
     "@emnapi/core": "^1.7.1",
     "@emnapi/runtime": "^1.7.1",
+    "@napi-rs/wasm-runtime": "^1.2.7",
     "@types/node": "^24.3.0",
     "@types/vscode": "^1.106.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.25.11",
     "ovsx": "^1.4.0",
+    "oxc-ark": "git+https://github.com/ohos-rs/oxc-ark.git#776f0c939ef02b2eb5b9c1da3606a967a1c29b8f",
+    "patch-package": "^8.0.1",
     "typescript": "^5.9.2"
+  },
+  "optionalDependencies": {
+    "@ohos-rs/oxk-darwin-arm64": "0.10.0",
+    "@ohos-rs/oxk-darwin-x64": "0.10.0",
+    "@ohos-rs/oxk-linux-arm-gnueabihf": "0.10.0",
+    "@ohos-rs/oxk-linux-arm64-gnu": "0.10.0",
+    "@ohos-rs/oxk-linux-arm64-musl": "0.10.0",
+    "@ohos-rs/oxk-linux-x64-gnu": "0.10.0",
+    "@ohos-rs/oxk-linux-x64-musl": "0.10.0",
+    "@ohos-rs/oxk-wasm32-wasi": "0.10.0",
+    "@ohos-rs/oxk-win32-arm64-msvc": "0.10.0",
+    "@ohos-rs/oxk-win32-x64-msvc": "0.10.0"
   },
   "packageManager": "yarn@1.22.22"
 }

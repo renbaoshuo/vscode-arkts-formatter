@@ -86,6 +86,8 @@ yarn test
 
 在 VS Code 中按 `F5` 启动 Extension Development Host 即可调试插件。
 
+运行 `yarn package` 可使用预编译原生库打包桌面版。安装 Rust 后，可用 `yarn package:formatter` 打包精简版，或用 `yarn build:formatter` 单独编译精简原生库。
+
 如需构建 VS Code for the Web 版本，需要先安装上游的 WASI 可选依赖再打包：
 
 ```bash

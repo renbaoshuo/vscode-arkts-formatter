@@ -4,7 +4,7 @@ import { activateFormatter, ArktsFormatter } from './extension-common';
 let formatterModule: Promise<ArktsFormatter> | undefined;
 
 function loadFormatter(): Promise<ArktsFormatter> {
-  formatterModule ??= import('@ohos-rs/oxk/format');
+  formatterModule ??= import('oxc-ark/npm/oxk/format.js');
   return formatterModule;
 }
 

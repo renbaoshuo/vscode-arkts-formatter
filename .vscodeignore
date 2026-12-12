@@ -1,15 +1,31 @@
-.git/**
 .github/**
 .vscode/**
+.gitignore
+.env*
 src/**
-test/**
 scripts/**
+test/**
+dist/**
+patches/**
+tsconfig.json
+
+# Local TypeScript output and Rust build cache
+out/formatter/**
 out/test/**
 out/src/web/**
+out/src/{config,config-core,edit,extension-common}.js
 out/**/*.map
-dist/**
-.gitignore
-.vscodeignore.web
-tsconfig.json
-*.vsix
-yarn-error.log
+
+# oxk and jsonc-parser are bundled. The selected native binding lives in out/src.
+node_modules/@ohos-rs/**
+node_modules/jsonc-parser/{lib/**,package.json,CHANGELOG.md,SECURITY.md}
+
+# WASI is bundled separately for the web.
+node_modules/{@napi-rs,@tybys,tslib}/**
+
+# The formatter loads Prettier and the Tailwind sorter via ESM.
+node_modules/prettier/{bin,internal}/**
+node_modules/prettier/{*.js,*.cjs,standalone.mjs}
+node_modules/prettier/plugins/*.js
+node_modules/**/*.d.{ts,mts,cts}
+node_modules/*/README.md

@@ -1,0 +1,323 @@
+diff --git a/node_modules/oxc-ark/Cargo.toml b/node_modules/oxc-ark/Cargo.toml
+index 6312cbb..31ed0b0 100644
+--- a/node_modules/oxc-ark/Cargo.toml
++++ b/node_modules/oxc-ark/Cargo.toml
+@@ -14,7 +14,7 @@ result_large_err = "allow"
+ 
+ [workspace.dependencies]
+ # inner dependencies
+-format = { path = "crates/format" }
++format = { path = "crates/format", default-features = false }
+ lint = { path = "crates/lint" }
+ 
+ # Oxc dependencies
+@@ -80,3 +80,11 @@ napi-build = "2"
+ # Native format parsers use the registry allocator; unify it with the ohos fork.
+ [patch.crates-io]
+ oxc_allocator = { git = "https://github.com/ohos-rs/oxc", rev = "1526b2c932d211c25d85dd172018889d0aeda776" }
++
++# A small native binding for editors that only invoke the single-file formatter.
++[profile.formatter]
++inherits = "release"
++opt-level = "s"
++lto = "thin"
++codegen-units = 1
++strip = "symbols"
+diff --git a/node_modules/oxc-ark/crates/format/Cargo.toml b/node_modules/oxc-ark/crates/format/Cargo.toml
+index c15f1ff..dbecfc0 100644
+--- a/node_modules/oxc-ark/crates/format/Cargo.toml
++++ b/node_modules/oxc-ark/crates/format/Cargo.toml
+@@ -40,10 +40,10 @@ json-strip-comments = { workspace = true }
+ fast-glob = { workspace = true }
+ globset = { workspace = true }
+ ignore = { workspace = true }
+-oxc_data_structures = { workspace = true, features = ["rope"] }
+-oxc_language_server = { workspace = true }
++oxc_data_structures = { workspace = true, optional = true, features = ["rope"] }
++oxc_language_server = { workspace = true, optional = true }
+ tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+-tower-lsp-server = { workspace = true, features = ["url-fluent-uri"] }
++tower-lsp-server = { workspace = true, optional = true, features = ["url-fluent-uri"] }
+ 
+ [dependencies.sort-package-json]
+ version = "1.0"
+@@ -57,7 +57,8 @@ workspace = true
+ optional = true
+ 
+ [features]
+-default = []
++default = ["lsp"]
++lsp = ["dep:oxc_data_structures", "dep:oxc_language_server", "dep:tower-lsp-server"]
+ detect_code_removal = ["oxc_formatter/detect_code_removal"]
+ napi = ["dep:napi", "dep:napi-derive"]
+ sort-package-json = []
+diff --git a/node_modules/oxc-ark/crates/format/src/lib.rs b/node_modules/oxc-ark/crates/format/src/lib.rs
+index d5eddef..76a339e 100644
+--- a/node_modules/oxc-ark/crates/format/src/lib.rs
++++ b/node_modules/oxc-ark/crates/format/src/lib.rs
+@@ -5,7 +5,7 @@ mod discovery;
+ mod format;
+ #[cfg(not(target_family = "wasm"))]
+ mod ignore;
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "lsp", not(target_family = "wasm")))]
+ mod lsp;
+ #[cfg(feature = "napi")]
+ mod prettier_compat;
+@@ -31,7 +31,7 @@ pub use discovery::{
+ pub use format::{FormatResult, SourceFormatter};
+ #[cfg(not(target_family = "wasm"))]
+ pub use ignore::{build_ignore_matcher, is_gitignore_match};
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "lsp", not(target_family = "wasm")))]
+ pub use lsp::run_lsp;
+ pub use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
+ pub use support::{FormatFileStrategy, JsonType, should_ignore_file};
+diff --git a/node_modules/oxc-ark/crates/oxk/Cargo.toml b/node_modules/oxc-ark/crates/oxk/Cargo.toml
+index 3aadd3d..246dee1 100644
+--- a/node_modules/oxc-ark/crates/oxk/Cargo.toml
++++ b/node_modules/oxc-ark/crates/oxk/Cargo.toml
+@@ -14,7 +14,7 @@ name = "oxk"
+ path = "src/main.rs"
+ 
+ [dependencies]
+-format = { workspace = true }
++format = { workspace = true, features = ["lsp"] }
+ lint = { workspace = true }
+ oxc_formatter = { workspace = true }
+ oxc_formatter_core = { workspace = true }
+diff --git a/node_modules/oxc-ark/npm/oxk/Cargo.toml b/node_modules/oxc-ark/npm/oxk/Cargo.toml
+index 4388829..0f747da 100644
+--- a/node_modules/oxc-ark/npm/oxk/Cargo.toml
++++ b/node_modules/oxc-ark/npm/oxk/Cargo.toml
+@@ -12,24 +12,41 @@ workspace = true
+ [lib]
+ crate-type = ["cdylib"]
+ 
++[features]
++# Disable default features to build just the single-file formatter and its embedded JS bridge.
++default = ["full"]
++full = [
++  "format/lsp",
++  "dep:lint",
++  "dep:oxc_allocator",
++  "dep:oxc_ast",
++  "dep:oxc_ast_visit",
++  "dep:oxc_diagnostics",
++  "dep:oxc_napi",
++  "dep:oxc_parser",
++  "dep:oxc_semantic",
++  "dep:oxc_syntax",
++  "dep:rustc-hash",
++]
++
+ [dependencies]
+ napi = { workspace = true }
+ napi-derive = { workspace = true }
+ serde_json = { workspace = true }
+ format = { workspace = true, features = ["napi"] }
+-oxc_allocator = { workspace = true }
+-oxc_ast = { workspace = true }
+-oxc_ast_visit = { workspace = true }
+-oxc_diagnostics = { workspace = true }
+-oxc_napi = { workspace = true }
+-oxc_parser = { workspace = true }
+-oxc_semantic = { workspace = true }
++oxc_allocator = { workspace = true, optional = true }
++oxc_ast = { workspace = true, optional = true }
++oxc_ast_visit = { workspace = true, optional = true }
++oxc_diagnostics = { workspace = true, optional = true }
++oxc_napi = { workspace = true, optional = true }
++oxc_parser = { workspace = true, optional = true }
++oxc_semantic = { workspace = true, optional = true }
+ oxc_span = { workspace = true }
+-oxc_syntax = { workspace = true }
+-rustc-hash = { workspace = true }
++oxc_syntax = { workspace = true, optional = true }
++rustc-hash = { workspace = true, optional = true }
+ 
+ [target.'cfg(not(target_family = "wasm"))'.dependencies]
+-lint = { workspace = true, features = ["napi"] }
++lint = { workspace = true, optional = true, features = ["napi"] }
+ tokio = { workspace = true }
+ 
+ # WASM target only supports specific Tokio features
+diff --git a/node_modules/oxc-ark/npm/oxk/src/lib.rs b/node_modules/oxc-ark/npm/oxk/src/lib.rs
+index 4b1fd90..f31e60f 100644
+--- a/node_modules/oxc-ark/npm/oxk/src/lib.rs
++++ b/node_modules/oxc-ark/npm/oxk/src/lib.rs
+@@ -1,17 +1,18 @@
+ #![deny(clippy::all)]
+ 
++#[cfg(feature = "full")]
+ mod parse;
+ 
+ use napi_derive::napi;
+ use oxc_span::ExplicitLanguage;
+ use serde_json::Value;
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ use std::ffi::OsString;
+ use std::path::PathBuf;
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ use std::{env, fs, path::Path, sync::Arc};
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ use format::{
+   build_global_ignore_matchers, collect_matching_files_with, resolve_ignore_paths, ConfigScopes,
+   FormatTargets,
+@@ -21,7 +22,7 @@ use format::{
+   FormatResult as CoreFormatResult, JsFormatEmbeddedCb, JsFormatFileCb, JsInitExternalFormatterCb,
+   SourceFormatter,
+ };
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ use lint::{
+   JsCreateWorkspaceCb, JsDestroyWorkspaceCb, JsLintFileCb, JsLoadJsConfigsCb, JsLoadPluginCb,
+   JsSetupRuleConfigsCb,
+@@ -35,7 +36,7 @@ pub struct FormatResult {
+   pub errors: Vec<String>,
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi(object)]
+ pub struct FormatFilesArgs {
+   pub patterns: Vec<String>,
+@@ -50,7 +51,7 @@ pub struct FormatFilesArgs {
+   pub cli_options: Option<Value>,
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ fn package_version() -> String {
+   serde_json::from_str::<Value>(include_str!("../package.json"))
+     .ok()
+@@ -64,7 +65,7 @@ fn package_version() -> String {
+ }
+ 
+ /// Run the oxfmt-compatible formatter language server.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi(ts_args_type = "lang?: 'ets-static'")]
+ pub async fn format_lsp(lang: Option<String>) -> napi::Result<bool> {
+   let language = parse_explicit_language(lang.as_deref()).map_err(napi::Error::from_reason)?;
+@@ -73,7 +74,7 @@ pub async fn format_lsp(lang: Option<String>) -> napi::Result<bool> {
+ }
+ 
+ /// Run the oxfmt-compatible formatter language server.
+-#[cfg(target_family = "wasm")]
++#[cfg(all(feature = "full", target_family = "wasm"))]
+ #[napi(ts_args_type = "lang?: 'ets-static'")]
+ pub async fn format_lsp(_lang: Option<String>) -> napi::Result<bool> {
+   Err(napi::Error::from_reason(
+@@ -82,7 +83,7 @@ pub async fn format_lsp(_lang: Option<String>) -> napi::Result<bool> {
+ }
+ 
+ /// Run the oxlint-compatible linter.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi]
+ pub async fn lint(args: Vec<String>) -> bool {
+   let args = args.into_iter().map(OsString::from).collect();
+@@ -90,7 +91,7 @@ pub async fn lint(args: Vec<String>) -> bool {
+ }
+ 
+ /// Run the oxlint-compatible linter synchronously.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi]
+ pub fn lint_sync(args: Vec<String>) -> bool {
+   let args = args.into_iter().map(OsString::from).collect();
+@@ -98,7 +99,7 @@ pub fn lint_sync(args: Vec<String>) -> bool {
+ }
+ 
+ /// Run the oxlint-compatible linter.
+-#[cfg(target_family = "wasm")]
++#[cfg(all(feature = "full", target_family = "wasm"))]
+ #[napi]
+ pub async fn lint(_args: Vec<String>) -> napi::Result<bool> {
+   Err(napi::Error::from_reason(
+@@ -107,7 +108,7 @@ pub async fn lint(_args: Vec<String>) -> napi::Result<bool> {
+ }
+ 
+ /// Run the oxlint-compatible linter synchronously.
+-#[cfg(target_family = "wasm")]
++#[cfg(all(feature = "full", target_family = "wasm"))]
+ #[napi]
+ pub fn lint_sync(_args: Vec<String>) -> napi::Result<bool> {
+   Err(napi::Error::from_reason(
+@@ -116,7 +117,7 @@ pub fn lint_sync(_args: Vec<String>) -> napi::Result<bool> {
+ }
+ 
+ /// Run the oxlint-compatible linter with JavaScript plugin callbacks.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi(
+   ts_args_type = "args: Array<string>, loadPlugin: (arg0: string, arg1: string | undefined | null, arg2: boolean, arg3?: string | undefined | null) => Promise<string>, setupRuleConfigs: (arg: string) => string | null, lintFile: (arg0: string, arg1: number, arg2: Uint8Array | undefined | null, arg3: Array<number>, arg4: Array<number>, arg5: string, arg6: string, collectTimings: boolean, workspaceUri?: string | undefined | null) => string | null, createWorkspace: (arg: string) => Promise<undefined>, destroyWorkspace: (arg: string) => void, loadJsConfigs: (arg: Array<string>) => Promise<string>"
+ )]
+@@ -142,7 +143,7 @@ pub async fn lint_with_plugins(
+ }
+ 
+ /// Run the oxlint-compatible linter with JavaScript plugin callbacks.
+-#[cfg(target_family = "wasm")]
++#[cfg(all(feature = "full", target_family = "wasm"))]
+ #[napi(
+   ts_args_type = "args: Array<string>, loadPlugin: any, setupRuleConfigs: any, lintFile: any, createWorkspace: any, destroyWorkspace: any, loadJsConfigs: any"
+ )]
+@@ -153,7 +154,7 @@ pub async fn lint_with_plugins(_args: Vec<String>) -> napi::Result<bool> {
+ }
+ 
+ /// Run the oxfmt-compatible formatter over files.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ #[napi]
+ pub async fn format_files(
+   args: FormatFilesArgs,
+@@ -178,7 +179,7 @@ pub async fn format_files(
+     .map_err(napi::Error::from_reason)
+ }
+ 
+-#[cfg(target_family = "wasm")]
++#[cfg(all(feature = "full", target_family = "wasm"))]
+ #[napi]
+ pub async fn format_files(_args: Value) -> napi::Result<bool> {
+   Err(napi::Error::from_reason(
+@@ -186,7 +187,7 @@ pub async fn format_files(_args: Value) -> napi::Result<bool> {
+   ))
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ async fn format_files_impl(
+   args: FormatFilesArgs,
+   external_formatter: ExternalFormatter,
+@@ -300,7 +301,7 @@ async fn format_files_impl(
+   Ok(success)
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ async fn format_cli_file(
+   path: PathBuf,
+   cwd: PathBuf,
+@@ -321,7 +322,7 @@ async fn format_cli_file(
+   .map_err(|err| format!("task join error: {err}"))?
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ fn format_cli_file_blocking(
+   path: PathBuf,
+   cwd: &Path,
+@@ -363,7 +364,7 @@ fn format_cli_file_blocking(
+   Ok(true)
+ }
+ 
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(all(feature = "full", not(target_family = "wasm")))]
+ fn empty_object() -> Value {
+   Value::Object(serde_json::Map::new())
+ }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { format } from '@ohos-rs/oxk/format';
+import { format } from 'oxc-ark/npm/oxk/format.js';
 
 test('formats an ArkTS file with oxc-ark options', async () => {
   const result = await format('Index.ets', 'const message="hello"\n', {
