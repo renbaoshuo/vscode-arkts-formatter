@@ -2,7 +2,7 @@
 
 基于 [oxc-ark](https://github.com/ohos-rs/oxc-ark) 的 ArkTS（`.ets`）代码格式化插件，支持桌面版 VS Code 与 VS Code for the Web，兼容 ArkTS 1.1 与 ArkTS 1.2（Static ETS）语法。
 
-[在 VS Code 扩展市场中安装 >>](https://marketplace.visualstudio.com/items?itemName=baoshuo.arkts-formatter)<br />[在 Open VSX 中安装 >>](https://open-vsx.org/extension/baoshuo/arkts-formatter)
+[**在 VS Code 扩展市场中安装 >>**](https://marketplace.visualstudio.com/items?itemName=baoshuo.arkts-formatter)（适用于 VS Code 官网版本）<br />[**在 Open VSX 中安装 >>**](https://open-vsx.org/extension/baoshuo/arkts-formatter)（适用于 Cursor、VSCodium、CodeBuddy、Trae、Windsurf 等基于 VS Code 开源版本的 IDE）
 
 ## 快速开始
 
@@ -56,11 +56,13 @@
 
 ### 配置优先级
 
-配置项按以下顺序从低到高合并，高优先级配置会覆盖低优先级的同名字段，未覆盖的字段保持生效：
+配置项按以下顺序从高到低合并，高优先级配置会覆盖低优先级的同名字段，未覆盖的字段保持生效：
 
-1. `oxc-ark` 默认值
-2. VS Code 设置（`arktsFormatter.config`）
-3. 工作区中最近的 `.oxfmtrc.json` / `.oxfmtrc.jsonc`，或 `arktsFormatter.configPath` 指定的文件
+1. 工作区中被格式化的代码文件所在目录向上查找到的最近的配置文件
+   - 默认为 `.oxfmtrc.json`、`.oxfmtrc.jsonc`
+   - 也可以使用 `arktsFormatter.configPath` 指定配置文件
+2. VS Code 设置中的 `arktsFormatter.config`
+3. `oxc-ark` 的默认配置
 
 ### ArkTS 1.2（Static ETS）支持
 

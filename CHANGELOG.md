@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Use precompiled libraries to reduce extension installation size.
+
 ## 0.1.3
 
 - Upgrade `@ohos-rs/oxk` to `0.10.0`.
