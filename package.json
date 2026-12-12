@@ -32,6 +32,10 @@
     "huawei",
     "harmony"
   ],
+  "galleryBanner": {
+    "theme": "dark",
+    "color": "#06183d"
+  },
   "activationEvents": [
     "onLanguage:arkts",
     "onLanguage:ets"
