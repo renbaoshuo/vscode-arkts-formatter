@@ -1,5 +1,7 @@
 # ArkTS Formatter
 
+[![Visual Studio Marketplace Installs](https://vsmarketplacebadges.dev/downloads/baoshuo.arkts-formatter.svg?label=VS%20Marketplace%20Installs&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yMy4xNSAyLjU4N0wxOC4yMS4yMWExLjc0NyAxLjc0NyAwIDAgMC0xLjk4OS4zNDNMNi4xNjggOS43MkwxLjc5IDYuMzk4YS44NzQuODc0IDAgMCAwLTEuMTM3LjA1bC0uNTYgLjUxMWEuODc1Ljg3NSAwIDAgMC0uMDA2IDEuMjkxTDQuMTY3IDEybC00LjA4IDMuNzVhLjg3NS44NzUgMCAwIDAgLjAwNiAxLjI5MWwuNTYuNTExYy4zMjcuMy44MzQuMzIxIDEuMTM3LjA1bDQuMzc4LTMuMzIybDEwLjA1MyA5LjE2OWEuNzQ3IDEuNzQ3IDAgMCAwIDEuOTg5LjM0M2w0Ljk0LTIuMzc3YTEuNzUgMS43NSAwIDAgMCAuOTktMS41NzdWNC4xNjRhMS43NSAxLjc1IDAgMCAwLS45OS0xLjU3N3pNMTggMTYuNDg4TDExLjg3NyAxMiAxOCA3LjUxMnY4Ljk3NnoiLz48L3N2Zz4%3D)](https://marketplace.visualstudio.com/items?itemName=baoshuo.arkts-formatter) ![Open VSX Downloads](https://img.shields.io/open-vsx/dt/baoshuo/arkts-formatter?style=flat&logo=OpenVSX&label=Open%20VSX%20Downloads&link=https%3A%2F%2Fopen-vsx.org%2Fextension%2Fbaoshuo%2Farkts-formatter)
+
 基于 [oxc-ark](https://github.com/ohos-rs/oxc-ark) 的 ArkTS（`.ets`）代码格式化插件，支持桌面版 VS Code 与 VS Code for the Web，兼容 ArkTS 1.1 与 ArkTS 1.2（Static ETS）语法。
 
 [**在 VS Code 扩展市场中安装 >>**](https://marketplace.visualstudio.com/items?itemName=baoshuo.arkts-formatter)（适用于 VS Code 官网版本）<br />[**在 Open VSX 中安装 >>**](https://open-vsx.org/extension/baoshuo/arkts-formatter)（适用于 Cursor、VSCodium、CodeBuddy、Trae、Windsurf 等基于 VS Code 开源版本的 IDE）
